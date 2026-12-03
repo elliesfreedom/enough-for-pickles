@@ -2,15 +2,10 @@
   "name": "enough for pickles?",
   "short_name": "pickles?",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f5eee5",
-  "theme_color": "#f5eee5",
-  "icons": [
-    {
-      "src": "icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
-    }
-  ]
+  "background_color": "#f5eee4",
+  "theme_color": "#f5eee4",
+  "description": "Shared household finance app",
+  "icons": [{"src":"./icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
 }

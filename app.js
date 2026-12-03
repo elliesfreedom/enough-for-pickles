@@ -1,30 +1,66 @@
-const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
-const CATS={expense:[["Casa","⌂"],["Spesa","◌"],["Ristoranti","✳"],["Trasporti","↗"],["Salute","＋"],["Palestra","◎"],["Bellezza","✧"],["Shopping","◇"],["Animali","♡"],["Abbonamenti","↻"],["Viaggi","✈"],["Altro","·"]],income:[["Stipendio","＋"],["Freelance","✳"],["Regalo","♡"],["Altro","·"]]};
-let state=JSON.parse(localStorage.getItem("efp-data")||'{"tx":[],"goals":[],"credits":[]}'), month=new Date();let type="expense",person="Michele",activeProfile="Michele";
-const money=n=>new Intl.NumberFormat("it-IT",{style:"currency",currency:"EUR",maximumFractionDigits:2}).format(n||0);
-function persist(){localStorage.setItem("efp-data",JSON.stringify(state));render()}
-function openSheet(id){$("#backdrop").classList.add("open");$("#"+id).classList.add("open");$("#"+id).setAttribute("aria-hidden","false")}
-function closeSheets(){$("#backdrop").classList.remove("open");$$(".sheet").forEach(s=>{s.classList.remove("open");s.setAttribute("aria-hidden","true")})}
-function monthTx(){return state.tx.filter(t=>{let d=new Date(t.date+"T12:00:00");return d.getMonth()===month.getMonth()&&d.getFullYear()===month.getFullYear()})}
-function render(){let tx=monthTx(),inc=tx.filter(t=>t.type==="income").reduce((a,t)=>a+t.amount,0),exp=tx.filter(t=>t.type==="expense").reduce((a,t)=>a+t.amount,0);
-$("#monthLabel").textContent=new Intl.DateTimeFormat("it-IT",{month:"long",year:"numeric"}).format(month);$("#monthLabel").textContent=$("#monthLabel").textContent[0].toUpperCase()+$("#monthLabel").textContent.slice(1);
-$("#balance").textContent=money(inc-exp);$("#incomeTotal").textContent=money(inc);$("#expenseTotal").textContent=money(exp);$("#mineTotal").textContent=money(tx.filter(t=>t.type==="income"&&t.person==="Michele").reduce((a,t)=>a+t.amount,0));$("#partnerTotal").textContent=money(tx.filter(t=>t.type==="income"&&t.person==="Partner").reduce((a,t)=>a+t.amount,0));$("#txCount").textContent=tx.length+" movimenti";
-let cats={};tx.filter(t=>t.type==="expense").forEach(t=>cats[t.category]=(cats[t.category]||0)+t.amount);let entries=Object.entries(cats).sort((a,b)=>b[1]-a[1]);$("#categoryList").innerHTML=entries.length?entries.map(([c,v])=>`<div class="cat-row"><div class="cat-icon">${(CATS.expense.find(x=>x[0]===c)||["","·"])[1]}</div><div class="cat-info"><b>${c}</b><div class="bar"><span style="width:${exp?100*v/exp:0}%"></span></div></div><div class="cat-amount">${money(v)}</div></div>`).join(""):'<div class="empty">Ancora nessun movimento.<br>Il primo passo è registrarlo.</div>';
-let recent=[...tx].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);$("#transactions").innerHTML=recent.length?recent.map(t=>`<div class="tx-row"><div class="cat-icon">${t.type==="income"?"↙":((CATS.expense.find(x=>x[0]===t.category)||["","·"])[1])}</div><div class="tx-info"><b>${escapeHtml(t.description||t.category)}</b><small>${t.category} · ${t.person} · ${new Date(t.date+"T12:00:00").toLocaleDateString("it-IT")}</small></div><div class="tx-amount ${t.type==="income"?"positive":"negative"}">${t.type==="income"?"+":"−"}${money(t.amount)}</div></div>`).join(""):'<div class="empty">I movimenti appariranno qui.</div>';
-$("#goals").innerHTML=state.goals.length?state.goals.map(g=>`<div class="goal-row"><div class="goal-top"><b>${escapeHtml(g.name)}</b><strong>${money(g.saved)} / ${money(g.target)}</strong></div><div class="bar"><span style="width:${Math.min(100,100*g.saved/g.target)}%"></span></div><small>${Math.round(100*g.saved/g.target)}% raggiunto</small></div>`).join(""):'<div class="empty">Un piccolo obiettivo alla volta.</div>';
-$("#credits").innerHTML=state.credits.length?state.credits.map(c=>`<div class="credit-row"><div class="credit-top"><b>${escapeHtml(c.name)}</b><strong>${money(c.amount)}</strong></div><small>Rata mensile: ${money(c.monthly)}</small></div>`).join(""):'<div class="empty">Nessun credito registrato.</div>'}
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function setType(t){type=t;$$("[data-type]").forEach(b=>b.classList.toggle("selected",b.dataset.type===t));$("#category").innerHTML=CATS[t].map(c=>`<option>${c[0]}</option>`).join("")}
-function setPerson(p){person=p;$$("[data-person]").forEach(b=>b.classList.toggle("selected",b.dataset.person===p))}
-$("#addTransaction").onclick=()=>{setType("expense");setPerson(activeProfile);$("#amount").value="";$("#description").value="";$("#date").value=new Date().toISOString().slice(0,10);openSheet("txSheet")};
-$$("[data-type]").forEach(b=>b.onclick=()=>setType(b.dataset.type));$$("[data-person]").forEach(b=>b.onclick=()=>setPerson(b.dataset.person));
-$("#saveTx").onclick=()=>{let amount=Number($("#amount").value);if(!amount||amount<=0){$("#amount").focus();return}state.tx.push({id:Date.now(),type,amount,description:$("#description").value.trim(),category:$("#category").value,person,date:$("#date").value||new Date().toISOString().slice(0,10)});closeSheets();persist()};
-$("#prevMonth").onclick=()=>{month.setMonth(month.getMonth()-1);render()};$("#nextMonth").onclick=()=>{month.setMonth(month.getMonth()+1);render()};
-$("#profileBtn").onclick=()=>openSheet("profileSheet");$$("[data-active-profile]").forEach(b=>b.onclick=()=>{activeProfile=b.dataset.activeProfile;$("#profileBtn").textContent=activeProfile==="Michele"?"M":"P";closeSheets()});
-$("#addGoal").onclick=()=>openSheet("goalSheet");$("#saveGoal").onclick=()=>{let name=$("#goalName").value.trim(),target=Number($("#goalTarget").value),saved=Number($("#goalSaved").value)||0;if(!name||target<=0)return;state.goals.push({name,target,saved});$("#goalName").value="";$("#goalTarget").value="";$("#goalSaved").value="";closeSheets();persist()};
-$("#addCredit").onclick=()=>openSheet("creditSheet");$("#saveCredit").onclick=()=>{let name=$("#creditName").value.trim(),amount=Number($("#creditAmount").value),monthly=Number($("#creditMonthly").value)||0;if(!name||amount<=0)return;state.credits.push({name,amount,monthly});$("#creditName").value="";$("#creditAmount").value="";$("#creditMonthly").value="";closeSheets();persist()};
-$("#backdrop").onclick=closeSheets;$$("[data-close]").forEach(b=>b.onclick=closeSheets);
-$$(".bottom-nav [data-tab]").forEach(b=>b.onclick=()=>{if(b.dataset.tab==="activity")$("#transactions").scrollIntoView({behavior:"smooth"});else if(b.dataset.tab==="goals")$("#goals").scrollIntoView({behavior:"smooth"});else if(b.dataset.tab==="settings")openSheet("profileSheet");else window.scrollTo({top:0,behavior:"smooth"});$$(".bottom-nav [data-tab]").forEach(x=>x.classList.toggle("active",x===b))});
-$("#allTx").onclick=()=>$("#transactions").scrollIntoView({behavior:"smooth"});
-if("serviceWorker"in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
-render();
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const $=id=>document.getElementById(id);
+let sb=null,user=null,householdId=null,kind='expense',transactions=[],credits=[],memberRole='me';
+const money=n=>new Intl.NumberFormat('it-IT',{style:'currency',currency:'EUR'}).format(Number(n||0));
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const show=(id,on=true)=>$(id).classList.toggle('hidden',!on);
+const message=(id,s)=>$(id).textContent=s;
+$('month-label').textContent=new Intl.DateTimeFormat('ru-RU',{month:'long',year:'numeric'}).format(new Date());
+function render(){
+ const inc=transactions.filter(t=>t.kind==='income').reduce((s,t)=>s+ +t.amount,0);
+ const exp=transactions.filter(t=>t.kind==='expense').reduce((s,t)=>s+ +t.amount,0);
+ $('balance').textContent=money(inc-exp);$('income').textContent=money(inc);$('expense').textContent=money(exp);
+ $('mine').textContent=money(transactions.filter(t=>t.kind==='income'&&t.person==='me').reduce((s,t)=>s+ +t.amount,0));
+ $('partner').textContent=money(transactions.filter(t=>t.kind==='income'&&t.person==='partner').reduce((s,t)=>s+ +t.amount,0));
+ $('transactions').innerHTML=transactions.length?transactions.map(t=>`<div class="entry"><div><strong>${esc(t.category)}</strong><small>${esc(t.note||'Без комментария')} · ${t.person==='partner'?'Партнёр':'Я'} · ${new Date(t.created_at).toLocaleDateString('ru-RU')}</small></div><div class="value ${t.kind==='income'?'positive':'negative'}">${t.kind==='income'?'+':'−'}${money(t.amount)}</div></div>`).join(''):'<p class="muted">Пока операций нет.</p>';
+ $('credits-list').innerHTML=credits.length?credits.map(c=>`<div class="entry"><div><strong>${esc(c.name)}</strong><small>Остаток долга</small></div><div class="value">${money(c.balance)}</div></div>`).join(''):'<p class="muted">Кредитов пока нет.</p>';
+}
+async function loadData(){
+ const {data:m,error}=await sb.from('household_members').select('household_id,role').eq('user_id',user.id).maybeSingle();
+ if(error)throw error;
+ if(!m){householdId=null;show('household');show('app-content',false);return}
+ householdId=m.household_id;memberRole=m.role;show('household',false);show('app-content');
+ const [t,c]=await Promise.all([sb.from('transactions').select('*').eq('household_id',householdId).order('created_at',{ascending:false}),sb.from('credits').select('*').eq('household_id',householdId).order('created_at',{ascending:false})]);
+ if(t.error)throw t.error;if(c.error)throw c.error;transactions=t.data||[];credits=c.data||[];render();
+}
+async function refresh(){
+ const {data:{session}}=await sb.auth.getSession();user=session?.user||null;
+ show('auth',!user);show('logout',!!user);
+ if(user){await loadData()}else{show('household',false);show('app-content',false)}
+}
+$('connect').onclick=async()=>{
+ const url=$('sb-url').value.trim(),key=$('sb-key').value.trim();
+ if(!url||!key)return message('setup-msg','Нужны оба значения — URL и публичный ключ.');
+ try{localStorage.setItem('efp-url',url);localStorage.setItem('efp-key',key);sb=createClient(url,key);await refresh();show('setup',false)}
+ catch(e){message('setup-msg','Ошибка подключения: '+e.message)}
+};
+const savedUrl=localStorage.getItem('efp-url'),savedKey=localStorage.getItem('efp-key');
+if(savedUrl&&savedKey){$('sb-url').value=savedUrl;$('sb-key').value=savedKey;sb=createClient(savedUrl,savedKey);show('setup',false);refresh().catch(e=>{show('setup');message('setup-msg',e.message)})}
+$('signup').onclick=async()=>{if(!sb)return message('auth-msg','Сначала подключите Supabase.');const {data,error}=await sb.auth.signUp({email:$('email').value.trim(),password:$('password').value});if(error)return message('auth-msg',error.message);message('auth-msg',data.session?'Аккаунт создан.':'Проверьте почту и подтвердите регистрацию, затем войдите.')};
+$('signin').onclick=async()=>{if(!sb)return;const {error}=await sb.auth.signInWithPassword({email:$('email').value.trim(),password:$('password').value});if(error)message('auth-msg',error.message);else await refresh()};
+$('logout').onclick=async()=>{await sb.auth.signOut();user=null;householdId=null;await refresh()};
+$('create-house').onclick=async()=>{
+ if(!user)return;message('house-msg','Создаём…');
+ const {data,error}=await sb.rpc('create_household',{house_name:$('house-name').value.trim()||'Наш семейный бюджет'});
+ if(error)return message('house-msg','Ошибка: '+error.message);
+ await loadData();message('house-msg','Готово! Код приглашения: '+data+' — отправь его мужу.');
+ alert('Код для второго участника: '+data);
+};
+$('join-house').onclick=async()=>{
+ const code=$('invite-code').value.trim().toUpperCase();if(!code)return message('house-msg','Введи код приглашения.');
+ const {error}=await sb.rpc('join_household',{invite_code:code});if(error)return message('house-msg','Не получилось: '+error.message);
+ await loadData();message('house-msg','Вы подключились к общему бюджету.');
+};
+document.querySelectorAll('.seg').forEach(b=>b.onclick=()=>{kind=b.dataset.kind;document.querySelectorAll('.seg').forEach(x=>x.classList.toggle('active',x===b))});
+$('add-transaction').onclick=async()=>{
+ const amount=Number($('amount-input').value);if(!(amount>0))return message('tx-msg','Укажи сумму больше нуля.');if(!householdId)return message('tx-msg','Сначала создай или подключи общий бюджет.');
+ const row={household_id:householdId,created_by:user.id,kind,amount,category:$('category').value,person:$('person').value,note:$('note').value.trim()};
+ const {error}=await sb.from('transactions').insert(row);if(error)return message('tx-msg','Не удалось сохранить: '+error.message);
+ $('amount-input').value='';$('note').value='';message('tx-msg','Сохранено.');await loadData();
+};
+$('add-credit').onclick=async()=>{
+ const name=$('credit-name').value.trim(),balance=Number($('credit-amount').value);if(!name||balance<0)return alert('Укажи название и остаток долга.');if(!householdId)return;
+ const {error}=await sb.from('credits').insert({household_id:householdId,created_by:user.id,name,balance});if(error)return alert('Ошибка: '+error.message);
+ $('credit-name').value='';$('credit-amount').value='';await loadData();
+};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));

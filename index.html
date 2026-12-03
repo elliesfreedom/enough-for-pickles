@@ -1,47 +1,46 @@
 <!doctype html>
-<html lang="it">
+<html lang="ru">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#f5eee5"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="enough for pickles?">
-<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
-<title>enough for pickles?</title><link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#f5eee4"><meta name="description" content="Общий семейный бюджет">
+<link rel="manifest" href="./manifest.json"><link rel="stylesheet" href="./style.css">
+<title>enough for pickles?</title>
 </head>
 <body>
-<div class="ambient a1"></div><div class="ambient a2"></div><div class="ambient a3"></div>
-<header class="topbar"><div><div class="eyebrow">IL NOSTRO DENARO, INSIEME</div><div class="brand">enough for <i>pickles?</i></div></div><button class="avatar" id="profileBtn" aria-label="Cambia profilo">M<span>+</span></button></header>
-<main>
-<section class="monthline"><button id="prevMonth" class="arrow">←</button><div><div class="eyebrow">PANORAMICA</div><h1 id="monthLabel">Dicembre 2026</h1></div><button id="nextMonth" class="arrow">→</button></section>
-<section class="balance-panel">
- <div class="eyebrow light">DISPONIBILE IN FAMIGLIA</div><div class="balance" id="balance">€ 0,00</div>
- <div class="balance-foot"><span>Entrate <b id="incomeTotal">€ 0</b></span><span>Uscite <b id="expenseTotal">€ 0</b></span></div>
- <div class="glow"></div>
+<div class="wash wash-a"></div><div class="wash wash-b"></div><div class="wash wash-c"></div>
+<main class="app">
+<header class="top"><div><p class="eyebrow">OUR LITTLE FAMILY ECONOMY</p><h1>enough for<br><em>pickles?</em></h1></div><button id="logout" class="quiet hidden">Выйти ↗</button></header>
+<section id="setup" class="panel setup">
+<p class="eyebrow">ONE-TIME SETUP</p><h2>Сначала подключим<br>ваше пространство.</h2>
+<p class="muted">Это нужно только один раз, чтобы ваши данные синхронизировались между двумя iPhone. Вставь публичные URL и anon key из Supabase. Не используй service_role key.</p>
+<div class="field"><label>Supabase Project URL</label><input id="sb-url" placeholder="https://xxxx.supabase.co"></div>
+<div class="field"><label>Supabase anon / publishable key</label><input id="sb-key" placeholder="eyJ... или sb_publishable_..."></div>
+<button id="connect" class="primary">Подключить</button><p id="setup-msg" class="small muted"></p>
 </section>
-<section class="split-row">
- <div class="mini-stat"><div class="eyebrow">MICHELE</div><strong id="mineTotal">€ 0</strong><small>contributo entrate</small></div>
- <div class="mini-stat"><div class="eyebrow">PARTNER</div><strong id="partnerTotal">€ 0</strong><small>contributo entrate</small></div>
+<section id="auth" class="panel hidden"><p class="eyebrow">YOUR PRIVATE SPACE</p><h2>Ваш аккаунт</h2>
+<div class="field"><label>Email</label><input id="email" type="email" placeholder="you@example.com" autocomplete="email"></div>
+<div class="field"><label>Пароль</label><input id="password" type="password" placeholder="Минимум 6 символов" autocomplete="current-password"></div>
+<div class="actions"><button id="signin" class="primary">Войти</button><button id="signup" class="secondary">Создать аккаунт</button></div><p id="auth-msg" class="small muted"></p>
 </section>
-<section class="section-head"><div><div class="eyebrow">IL MESE</div><h2>Dove vanno?</h2></div><span class="soft-tag" id="txCount">0 movimenti</span></section>
-<section class="category-list" id="categoryList"><div class="empty">Ancora nessun movimento.<br>Il primo passo è registrarlo.</div></section>
-<section class="section-head"><div><div class="eyebrow">ATTIVITÀ RECENTE</div><h2>Movimenti</h2></div><button class="text-btn" id="allTx">Vedi tutti</button></section>
-<section id="transactions" class="transactions"><div class="empty">I movimenti appariranno qui.</div></section>
-<section class="section-head"><div><div class="eyebrow">OBIETTIVI</div><h2>Stiamo mettendo da parte</h2></div><button class="text-btn" id="addGoal">+ Aggiungi</button></section>
-<section id="goals" class="goals"><div class="empty">Un piccolo obiettivo alla volta.</div></section>
-<section class="section-head"><div><div class="eyebrow">DA TENERE SOTTO CONTROLLO</div><h2>Crediti</h2></div><button class="text-btn" id="addCredit">+ Aggiungi</button></section>
-<section id="credits" class="credits"><div class="empty">Nessun credito registrato.</div></section>
-</main>
-<nav class="bottom-nav"><button class="active" data-tab="home">⌂<small>Casa</small></button><button data-tab="activity">↗<small>Attività</small></button><button class="add-main" id="addTransaction">+</button><button data-tab="goals">◎<small>Obiettivi</small></button><button data-tab="settings">☼<small>Altro</small></button></nav>
-<div class="sheet-backdrop" id="backdrop"></div>
-<section class="sheet" id="txSheet" aria-hidden="true"><div class="sheet-handle"></div><div class="sheet-title"><div><div class="eyebrow">NUOVO MOVIMENTO</div><h2>Che cosa è successo?</h2></div><button class="close" data-close>×</button></div>
-<div class="type-switch"><button class="selected" data-type="expense">Uscita</button><button data-type="income">Entrata</button></div>
-<label>Importo</label><div class="amount-input"><span>€</span><input id="amount" type="number" min="0.01" step="0.01" placeholder="0,00" inputmode="decimal"></div>
-<label>Descrizione</label><input id="description" placeholder="Es. Spesa settimanale">
-<label>Categoria</label><select id="category"></select>
-<label>Chi ha inserito il movimento?</label><div class="person-switch"><button class="selected" data-person="Michele">Michele</button><button data-person="Partner">Partner</button></div>
-<label>Data</label><input id="date" type="date">
-<button class="primary" id="saveTx">Salva movimento</button></section>
-<section class="sheet" id="goalSheet" aria-hidden="true"><div class="sheet-handle"></div><div class="sheet-title"><h2>Nuovo obiettivo</h2><button class="close" data-close>×</button></div><label>Nome</label><input id="goalName" placeholder="Es. Vacanze"><label>Importo da raggiungere (€)</label><input id="goalTarget" type="number" placeholder="1500"><label>Già risparmiato (€)</label><input id="goalSaved" type="number" placeholder="0"><button class="primary" id="saveGoal">Crea obiettivo</button></section>
-<section class="sheet" id="creditSheet" aria-hidden="true"><div class="sheet-handle"></div><div class="sheet-title"><h2>Nuovo credito</h2><button class="close" data-close>×</button></div><label>A chi / per cosa?</label><input id="creditName" placeholder="Es. Rata auto"><label>Importo totale (€)</label><input id="creditAmount" type="number" placeholder="5000"><label>Rata mensile (€)</label><input id="creditMonthly" type="number" placeholder="200"><button class="primary" id="saveCredit">Salva credito</button></section>
-<section class="sheet" id="profileSheet" aria-hidden="true"><div class="sheet-handle"></div><div class="sheet-title"><h2>Profili</h2><button class="close" data-close>×</button></div><p class="muted">Scegli chi sta usando l'app. I movimenti restano attribuiti alla persona che li ha inseriti.</p><div class="person-switch"><button data-active-profile="Michele">Michele</button><button data-active-profile="Partner">Partner</button></div><div class="note">Questa prima versione salva i dati su questo dispositivo. La sincronizzazione tra i due iPhone verrà attivata collegando un archivio condiviso.</div></section>
-<script src="app.js"></script>
-</body></html>
+<section id="household" class="panel hidden"><p class="eyebrow">MADE FOR TWO</p><h2>Общий бюджет</h2><p class="muted">Первый человек создаёт семейный бюджет и отправляет код второму. Второй вводит этот код на своём iPhone.</p>
+<div class="field"><label>Название бюджета</label><input id="house-name" value="Наш семейный бюджет"></div><button id="create-house" class="primary">Создать общий бюджет</button>
+<div class="divider-label">ИЛИ</div><div class="field"><label>Код приглашения</label><input id="invite-code" placeholder="Например, A7K9Q2" autocapitalize="characters"></div><button id="join-house" class="secondary">Присоединиться по коду</button><p id="house-msg" class="small muted"></p>
+</section>
+<section id="app-content" class="hidden">
+<div class="intro"><span class="eyebrow">SHARED HOUSEHOLD · THIS MONTH</span><span id="month-label" class="micro"></span></div>
+<section class="balance"><div><span class="eyebrow">AVAILABLE TOGETHER</span><div id="balance" class="amount">€0,00</div></div><div class="balance-note">Деньги общие.<br>Вклад каждого виден.</div>
+<div class="stats"><div><span>Доходы</span><b id="income">€0</b></div><div><span>Расходы</span><b id="expense">€0</b></div></div>
+<div class="stats secondary-stats"><div><span>Внёс(ла) я</span><b id="mine">€0</b></div><div><span>Внёс(ла) партнёр</span><b id="partner">€0</b></div></div>
+</section>
+<div class="section-head"><h2>Добавить операцию</h2><span class="eyebrow">01 / DAILY LIFE</span></div>
+<section class="panel form-panel"><div class="segmented"><button class="seg active" data-kind="expense">Расход</button><button class="seg" data-kind="income">Доход</button></div>
+<div class="field"><label>Сумма (€)</label><input id="amount-input" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0,00"></div>
+<div class="field"><label>Категория</label><select id="category"><option>Продукты</option><option>Дом</option><option>Коммунальные услуги</option><option>Транспорт</option><option>Здоровье</option><option>Зал</option><option>Красота</option><option>Рестораны</option><option>Питомцы</option><option>Покупки</option><option>Путешествия</option><option>Зарплата</option><option>Фриланс</option><option>Подарки</option><option>Другое</option></select></div>
+<div class="field"><label>Чей доход / кто потратил</label><select id="person"><option value="me">Я</option><option value="partner">Партнёр</option></select></div>
+<div class="field"><label>Комментарий</label><input id="note" placeholder="Например, еженедельные покупки"></div>
+<button id="add-transaction" class="primary">Сохранить операцию ↗</button><p id="tx-msg" class="small muted"></p></section>
+<div class="section-head"><h2>Кредиты</h2><span class="eyebrow">02 / COMMITMENTS</span></div>
+<section class="panel form-panel"><div class="field"><label>Название кредита</label><input id="credit-name" placeholder="Например, автомобиль"></div><div class="field"><label>Остаток долга (€)</label><input id="credit-amount" type="number" min="0" step="0.01" placeholder="0"></div><button id="add-credit" class="secondary">Добавить кредит</button><div id="credits-list" class="list"></div></section>
+<div class="section-head"><h2>История</h2><span class="eyebrow">03 / RECENT NOTES</span></div><section id="transactions" class="panel list"><p class="muted">Пока операций нет.</p></section>
+<footer><span>enough for pickles?</span><span>MADE FOR TWO, WITH CARE.</span></footer>
+</section></main><script type="module" src="./app.js"></script></body></html>
