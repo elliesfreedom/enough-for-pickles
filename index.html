@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5eee5"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="apple-mobile-web-app-title" content="enough for pickles?">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg">
+<title>enough for pickles?</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="ambient a1"></div><div class="ambient a2"></div><div class="ambient a3"></div>
+<header class="topbar"><div><div class="eyebrow">IL NOSTRO DENARO, INSIEME</div><div class="brand">enough for <i>pickles?</i></div></div><button class="avatar" id="profileBtn" aria-label="Cambia profilo">M<span>+</span></button></header>
+<main>
+<section class="monthline"><button id="prevMonth" class="arrow">←</button><div><div class="eyebrow">PANORAMICA</div><h1 id="monthLabel">Dicembre 2026</h1></div><button id="nextMonth" class="arrow">→</button></section>
+<section class="balance-panel">
+ <div class="eyebrow light">DISPONIBILE IN FAMIGLIA</div><div class="balance" id="balance">€ 0,00</div>
+ <div class="balance-foot"><span>Entrate <b id="incomeTotal">€ 0</b></span><span>Uscite <b id="expenseTotal">€ 0</b></span></div>
+ <div class="glow"></div>
+</section>
+<section class="split-row">
+ <div class="mini-stat"><div class="eyebrow">MICHELE</div><strong id="mineTotal">€ 0</strong><small>contributo entrate</small></div>
+ <div class="mini-stat"><div class="eyebrow">PARTNER</div><strong id="partnerTotal">€ 0</strong><small>contributo entrate</small></div>
+</section>
+<section class="section-head"><div><div class="eyebrow">IL MESE</div><h2>Dove vanno?</h2></div><span class="soft-tag" id="txCount">0 movimenti</span></section>
+<section class="category-list" id="categoryList"><div class="empty">Ancora nessun movimento.<br>Il primo passo è registrarlo.</div></section>
+<section class="section-head"><div><div class="eyebrow">ATTIVITÀ RECENTE</div><h2>Movimenti</h2></div><button class="text-btn" id="allTx">Vedi tutti</button></section>
+<section id="transactions" class="transactions"><div class="empty">I movimenti appariranno qui.</div></section>
+<section class="section-head"><div><div class="eyebrow">OBIETTIVI</div><h2>Stiamo mettendo da parte</h2></div><button class="text-btn" id="addGoal">+ Aggiungi</button></section>
+<section id="goals" class="goals"><div class="empty">Un piccolo obiettivo alla volta.</div></section>
+<section class="section-head"><div><div class="eyebrow">DA TENERE SOTTO CONTROLLO</div><h2>Crediti</h2></div><button class="text-btn" id="addCredit">+ Aggiungi</button></section>
+<section id="credits" class="credits"><div class="empty">Nessun credito registrato.</div></section>
+</main>
+<nav class="bottom-nav"><button class="active" data-tab="home">⌂<small>Casa</small></button><button data-tab="activity">↗<small>Attività</small></button><button class="add-main" id="addTransaction">+</button><button data-tab="goals">◎<small>Obiettivi</small></button><button data-tab="settings">☼<small>Altro</small></button></nav>
+<div class="sheet-backdrop" id="backdrop"></div>
+<section class="sheet" id="txSheet" aria-hidden="true"><div class="sheet-handle"></div><div class="sheet-title"><div><div class="eyebrow">NUOVO MOVIMENTO</div><h2>Che cosa è successo?</h2></div><button class="close" data-close>×</button></div>
+<div class="type-switch"><button class="selected" data-type="expense">Uscita</button><button data-type="income">Entrata</button></div>
+<label>Importo</label><div class="amount-input"><span>€</span><input id="amount" type="number" min="0.01" step="0.01" placeholder="0,00" inputmode="decimal"></div>
+<label>Descrizione</label><input id="description" placeholder="Es. Spesa settimanale">
+<label>Categoria</label><select id="category"></select>
+<label>Chi ha inserito il movimento?</label><div class="person-switch"><button class="selected" data-person="Michele">Michele</button><button data-person="Partner">Partner</button></div>
+<label>Data</label><input id="date" type="date">
+<button class="primary" id="saveTx">Salva movimento</button></section>
+<section class="sheet" id="goalSheet" aria-hidden="true"><div class="sheet-handle"></div><div class="sheet-title"><h2>Nuovo obiettivo</h2><button class="close" data-close>×</button></div><label>Nome</label><input id="goalName" placeholder="Es. Vacanze"><label>Importo da raggiungere (€)</label><input id="goalTarget" type="number" placeholder="1500"><label>Già risparmiato (€)</label><input id="goalSaved" type="number" placeholder="0"><button class="primary" id="saveGoal">Crea obiettivo</button></section>
+<section class="sheet" id="creditSheet" aria-hidden="true"><div class="sheet-handle"></div><div class="sheet-title"><h2>Nuovo credito</h2><button class="close" data-close>×</button></div><label>A chi / per cosa?</label><input id="creditName" placeholder="Es. Rata auto"><label>Importo totale (€)</label><input id="creditAmount" type="number" placeholder="5000"><label>Rata mensile (€)</label><input id="creditMonthly" type="number" placeholder="200"><button class="primary" id="saveCredit">Salva credito</button></section>
+<section class="sheet" id="profileSheet" aria-hidden="true"><div class="sheet-handle"></div><div class="sheet-title"><h2>Profili</h2><button class="close" data-close>×</button></div><p class="muted">Scegli chi sta usando l'app. I movimenti restano attribuiti alla persona che li ha inseriti.</p><div class="person-switch"><button data-active-profile="Michele">Michele</button><button data-active-profile="Partner">Partner</button></div><div class="note">Questa prima versione salva i dati su questo dispositivo. La sincronizzazione tra i due iPhone verrà attivata collegando un archivio condiviso.</div></section>
+<script src="app.js"></script>
+</body></html>
